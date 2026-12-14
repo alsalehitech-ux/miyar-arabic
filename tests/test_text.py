@@ -102,12 +102,23 @@ def test_validation_rejects_non_string_values():
 def test_normalization_applies_unicode_nfc():
     assert normalize_arabic("ا\u0654") == "أ"
 
-def test_remove_diacritics_handles_precomposed_hamza_letters():
-    assert normalize_arabic("أإآ", remove_diacritics=True) == "ااا"
+def test_remove_diacritics_preserves_precomposed_hamza_letters():
+    assert normalize_arabic("أإآؤئ", remove_diacritics=True) == "أإآؤئ"
 
 
-def test_remove_diacritics_handles_decomposed_hamza():
-    assert normalize_arabic("ا\u0654", remove_diacritics=True) == "ا"
+def test_remove_diacritics_preserves_decomposed_hamza():
+    assert normalize_arabic("ا\u0654", remove_diacritics=True) == "أ"
+
+@pytest.mark.parametrize(
+    "sequence, expected",
+    [("ا\u0653", "آ"), ("ا\u0655", "إ"), ("و\u0654", "ؤ"), ("ي\u0654", "ئ")],
+)
+def test_remove_diacritics_preserves_decomposed_hamza_and_madda(sequence, expected):
+    assert normalize_arabic(sequence, remove_diacritics=True) == expected
+
+
+def test_normalize_alef_folds_hamza_only_when_requested():
+    assert normalize_arabic("أإآ", remove_diacritics=True, normalize_alef=True) == "ااا"
 
 @pytest.mark.parametrize("mark", ["\u0898", "\u08D0", "\u08E3", "\u08FF"])
 def test_remove_diacritics_handles_arabic_extended_marks(mark):

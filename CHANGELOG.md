@@ -4,6 +4,8 @@ All notable changes to MIYAR will be documented in this file.
 
 ## Unreleased
 
+- Preserve hamza and madda letter components during diacritic removal; alef folding remains an explicit option.
+
 - Clarify the two Arabic digit sets accepted for Western conversion and the single Arabic-Indic output set.
 
 - Extend optional Arabic diacritic removal to Arabic Extended mark ranges.

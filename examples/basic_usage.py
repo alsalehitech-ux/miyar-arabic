@@ -1,10 +1,12 @@
-"""A small, runnable tour of MIYAR's public API."""
+"""A runnable tour of MIYAR's public API."""
 
 from miyar import (
+    FieldRule,
     normalize_arabic,
     normalize_whitespace,
     to_eastern_arabic_digits,
     to_western_digits,
+    validate_field,
     validate_text,
 )
 
@@ -24,9 +26,18 @@ def main() -> None:
     print("Arabic-Indic digits:", to_eastern_arabic_digits("رقم 123"))
     print("Whitespace:", normalize_whitespace("  مرحبًا\n\tبكم  "))
 
-    result = validate_text("مرحبا", required=True, min_length=2, max_length=40)
-    print("Valid:", result.is_valid)
-    print("Errors:", result.errors)
+    basic = validate_text("مرحبا", required=True, min_length=2, max_length=40)
+    print("Basic text valid:", basic.is_valid)
+
+    quantity = validate_field(
+        "١٢٣",
+        FieldRule(data_type="integer", required=True, min_value=1, max_value=500),
+        field_name="quantity",
+    )
+    print("Structured field valid:", quantity.is_valid)
+    print("Original value:", quantity.value)
+    print("Parsed value:", quantity.parsed_value)
+    print("Warnings:", [issue.code for issue in quantity.warnings])
 
 
 if __name__ == "__main__":

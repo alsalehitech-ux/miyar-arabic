@@ -11,11 +11,6 @@ requires-python = ">=3.9"
 license = { file = "LICENSE" }
 authors = [{ name = "MIYAR Contributors" }]
 keywords = ["arabic", "nlp", "text-normalization", "rtl", "unicode"]
-
-[project.urls]
-Homepage = "https://github.com/alsalehitech-ux/miyar-arabic"
-Repository = "https://github.com/alsalehitech-ux/miyar-arabic"
-Issues = "https://github.com/alsalehitech-ux/miyar-arabic/issues"
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Intended Audience :: Developers",
@@ -28,6 +23,11 @@ classifiers = [
   "Topic :: Text Processing",
   "Topic :: Software Development :: Libraries :: Python Modules",
 ]
+
+[project.urls]
+Homepage = "https://github.com/alsalehitech-ux/miyar-arabic"
+Repository = "https://github.com/alsalehitech-ux/miyar-arabic"
+Issues = "https://github.com/alsalehitech-ux/miyar-arabic/issues"
 
 [project.optional-dependencies]
 dev = ["pytest>=7.4", "build>=1.0"]

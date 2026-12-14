@@ -62,6 +62,14 @@ print(result.is_valid)  # True
 - [Security policy](SECURITY.md)
 - [Changelog](CHANGELOG.md)
 
+## Runnable example
+
+Run the complete API example from the repository root:
+
+```bash
+python examples/basic_usage.py
+```
+
 ## Development
 
 ```bash

@@ -5,6 +5,7 @@ All notable changes to MIYAR will be documented in this file.
 ## 0.2.0
 
 - Add declarative validation for text, integer, decimal, and ISO date fields.
+- Add record-level validation for flat mappings, including aggregated findings and configurable unknown-field handling.
 - Add structured validation issues with stable codes, severity, field names, optional character spans, and non-destructive suggestions.
 - Preserve original field values and expose parsed values separately.
 - Accept Arabic-Indic and Extended Arabic-Indic digits in numeric and ISO-date strings by default.

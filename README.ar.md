@@ -1,5 +1,7 @@
 # مِعيار | MIYAR
 
+[![Tests](https://github.com/alsalehitech-ux/miyar-arabic/actions/workflows/tests.yml/badge.svg)](https://github.com/alsalehitech-ux/miyar-arabic/actions/workflows/tests.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 **أدوات عملية لتطبيع النصوص العربية والتحقق من الحقول والسجلات المنظمة في تطبيقات Python.**
 
 مِعيار مكتبة مفتوحة المصدر وخفيفة، دون اعتماديات تشغيل خارجية. تساعد المطورين على التعامل مع النصوص العربية والتحقق من أنواع شائعة من البيانات المنظمة، مع الحفاظ على القيمة الأصلية وعدم تعديلها تلقائيًا.

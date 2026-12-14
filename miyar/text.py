@@ -18,8 +18,8 @@ _ALEF_VARIANTS = str.maketrans({
     "\u0671": "\u0627",  # ٱ -> ا
 })
 
-_EASTERN_TO_WESTERN = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
-_ARABIC_INDIC_TO_WESTERN = str.maketrans("۰۱۲۳۴۵۶۷۸۹", "0123456789")
+_ARABIC_INDIC_TO_WESTERN = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
+_EXTENDED_ARABIC_INDIC_TO_WESTERN = str.maketrans("۰۱۲۳۴۵۶۷۸۹", "0123456789")
 _WESTERN_TO_EASTERN = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
 
 
@@ -78,14 +78,14 @@ def normalize_arabic(
 
 
 def to_western_digits(value: str) -> str:
-    """Convert Arabic-Indic and Eastern Arabic-Indic digits to 0-9."""
+    """Convert Arabic-Indic (٠-٩) and Extended Arabic-Indic (۰-۹) digits to 0-9."""
     if not isinstance(value, str):
         raise TypeError("value must be a string")
-    return value.translate(_EASTERN_TO_WESTERN).translate(_ARABIC_INDIC_TO_WESTERN)
+    return value.translate(_ARABIC_INDIC_TO_WESTERN).translate(_EXTENDED_ARABIC_INDIC_TO_WESTERN)
 
 
 def to_eastern_arabic_digits(value: str) -> str:
-    """Convert Western digits 0-9 to Eastern Arabic-Indic digits (٠-٩)."""
+    """Convert Western digits 0-9 to Arabic-Indic digits (٠-٩), commonly called Eastern Arabic numerals."""
     if not isinstance(value, str):
         raise TypeError("value must be a string")
     return value.translate(_WESTERN_TO_EASTERN)

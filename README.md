@@ -10,7 +10,7 @@ MIYAR is an open-source, dependency-free Python toolkit for predictable Arabic t
 
 - Normalize common Arabic letter variants with explicit options.
 - Remove Arabic diacritics and tatweel when requested.
-- Convert Arabic-Indic and Eastern Arabic-Indic digits to Western digits, or the reverse.
+- Convert Arabic-Indic digits (٠–٩) and Extended Arabic-Indic/Persian digits (۰–۹) to Western digits; convert Western digits to Arabic-Indic digits (٠–٩).
 - Normalize whitespace without damaging punctuation.
 - Validate required text, length limits, and allowed character sets.
 - No runtime dependencies; Python 3.9+.

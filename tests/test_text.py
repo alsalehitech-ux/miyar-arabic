@@ -109,6 +109,10 @@ def test_remove_diacritics_handles_decomposed_hamza():
 def test_remove_diacritics_handles_arabic_extended_marks(mark):
     assert normalize_arabic("ب" + mark, remove_diacritics=True) == "ب"
 
+@pytest.mark.parametrize("character", ["\u06DD", "\u06DE", "\u06E5", "\u06E6", "\u06E9"])
+def test_remove_diacritics_preserves_arabic_signs_and_small_letters(character):
+    assert normalize_arabic("ب" + character, remove_diacritics=True) == "ب" + character
+
 
 def test_normalization_does_not_remove_arabic_punctuation():
     assert normalize_arabic("مرحبا، كيف حالك؟", remove_diacritics=True) == "مرحبا، كيف حالك؟"

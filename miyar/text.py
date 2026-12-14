@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from typing import Optional
 
 
-_ARABIC_DIACRITICS = re.compile(r"[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0898-\u089F\u08D0-\u08E1\u08E3-\u08FF]")
+_ARABIC_DIACRITICS = re.compile(r"[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06DC\u06DF-\u06E4\u06E7-\u06E8\u06EA-\u06ED\u0898-\u089F\u08D0-\u08E1\u08E3-\u08FF]")
 _WHITESPACE = re.compile(r"\s+")
 
 _ALEF_VARIANTS = str.maketrans({

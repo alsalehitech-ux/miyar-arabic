@@ -33,6 +33,10 @@ def test_digit_conversion_both_arabic_sets():
     assert to_western_digits("١٢٣ ۴۵۶") == "123 456"
     assert to_eastern_arabic_digits("Order 204") == "Order ٢٠٤"
 
+def test_digit_conversion_uses_arabic_indic_output_set_only():
+    assert to_western_digits("٠١٢٣٤٥٦٧٨٩ ۰۱۲۳۴۵۶۷۸۹") == "0123456789 0123456789"
+    assert to_eastern_arabic_digits("0123456789") == "٠١٢٣٤٥٦٧٨٩"
+
 
 def test_validation_success():
     assert validate_text("مرحبا", required=True, min_length=2, max_length=10).is_valid

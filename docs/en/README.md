@@ -30,6 +30,8 @@ key = normalize_arabic(
 
 Converting taa marbuta to haa or alef maqsura to yaa can alter spelling. Use those options only when appropriate, for example for internal search keys rather than user-facing text.
 
+Diacritic removal preserves hamza and madda as parts of Arabic letters. To fold hamza-bearing alefs to plain alef, explicitly enable `normalize_alef=True`.
+
 ## Digits
 
 ```python

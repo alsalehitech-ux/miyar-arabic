@@ -22,7 +22,7 @@ def main() -> None:
 
     print("Western digits:", to_western_digits("رقم ١٢٣"))
     print("Arabic-Indic digits:", to_eastern_arabic_digits("رقم 123"))
-    print("Whitespace:", normalize_whitespace("  مرحبًا\\n\\tبكم  "))
+    print("Whitespace:", normalize_whitespace("  مرحبًا\n\tبكم  "))
 
     result = validate_text("مرحبا", required=True, min_length=2, max_length=40)
     print("Valid:", result.is_valid)

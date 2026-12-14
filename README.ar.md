@@ -84,6 +84,7 @@ print(result.warnings[0].code)          # localized_digits
 - [English guide](docs/en/README.md)
 - [المساهمة](CONTRIBUTING.md)
 - [سياسة الأمان](SECURITY.md)
+- [دليل الإصدار والنشر](docs/releasing.md)
 
 ## مثال قابل للتشغيل
 

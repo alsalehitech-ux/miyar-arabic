@@ -116,3 +116,18 @@ def test_validation_rejects_non_integer_length_limits(kwargs):
 def test_validation_rejects_non_string_allowed_characters():
     with pytest.raises(TypeError):
         validate_text("مرحبا", allowed_characters=["م", "ر"])  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize("value", ["", "   ", "\\t\\n"])
+def test_min_length_rejects_supplied_blank_strings(value):
+    result = validate_text(value, min_length=1)
+    assert result.errors == ("min_length",)
+
+
+def test_min_length_does_not_reject_absent_optional_value():
+    assert validate_text(None, min_length=1).is_valid
+
+
+def test_min_length_accepts_none_when_required_is_true_only_as_required_error():
+    result = validate_text(None, required=True, min_length=1)
+    assert result.errors == ("required",)

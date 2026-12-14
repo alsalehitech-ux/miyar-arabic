@@ -15,8 +15,16 @@
 
 ## التثبيت
 
+لم يُنشر الإصدار الأول على PyPI بعد. يمكن تثبيت النسخة الحالية مباشرة من GitHub:
+
 ```bash
-pip install miyar-arabic
+python -m pip install git+https://github.com/alsalehitech-ux/miyar-arabic.git
+```
+
+للتطوير محليًا:
+
+```bash
+python -m pip install -e ".[dev]"
 ```
 
 ## مثال سريع

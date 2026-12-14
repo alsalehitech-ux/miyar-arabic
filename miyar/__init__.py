@@ -1,4 +1,5 @@
 from .fields import FieldRule, FieldValidationResult, ValidationIssue, validate_field
+from .records import RecordValidationResult, validate_record
 from .text import (
     ValidationResult,
     normalize_arabic,
@@ -11,6 +12,7 @@ from .text import (
 __all__ = [
     "FieldRule",
     "FieldValidationResult",
+    "RecordValidationResult",
     "ValidationIssue",
     "ValidationResult",
     "normalize_arabic",
@@ -18,6 +20,7 @@ __all__ = [
     "to_eastern_arabic_digits",
     "to_western_digits",
     "validate_field",
+    "validate_record",
     "validate_text",
 ]
 

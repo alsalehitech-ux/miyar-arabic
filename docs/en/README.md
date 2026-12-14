@@ -2,8 +2,16 @@
 
 ## Installation
 
+The first PyPI release is not published yet. Install the current version directly from GitHub:
+
 ```bash
-pip install miyar-arabic
+python -m pip install git+https://github.com/alsalehitech-ux/miyar-arabic.git
+```
+
+For local development:
+
+```bash
+python -m pip install -e ".[dev]"
 ```
 
 ## Normalization

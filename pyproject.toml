@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "miyar-arabic"
-version = "0.1.0"
-description = "Practical Arabic text utilities for Python applications"
+version = "0.2.0"
+description = "Arabic text normalization and structured field validation for Python"
 readme = "README.md"
 requires-python = ">=3.9"
 license = { file = "LICENSE" }
 authors = [{ name = "MIYAR Contributors" }]
-keywords = ["arabic", "nlp", "text-normalization", "rtl", "unicode"]
+keywords = ["arabic", "validation", "structured-data", "unicode", "text-normalization", "rtl"]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Intended Audience :: Developers",

@@ -103,10 +103,16 @@ def validate_text(
     """
     if value is not None and not isinstance(value, str):
         raise TypeError("value must be a string or None")
-    if min_length is not None and min_length < 0:
-        raise ValueError("min_length must be >= 0")
-    if max_length is not None and max_length < 0:
-        raise ValueError("max_length must be >= 0")
+    for name, bound in (("min_length", min_length), ("max_length", max_length)):
+        if bound is not None:
+            if isinstance(bound, bool) or not isinstance(bound, int):
+                raise TypeError(f"{name} must be an integer or None")
+            if bound < 0:
+                raise ValueError(f"{name} must be >= 0")
+
+    if allowed_characters is not None and not isinstance(allowed_characters, str):
+        raise TypeError("allowed_characters must be a string or None")
+
     if min_length is not None and max_length is not None and min_length > max_length:
         raise ValueError("min_length cannot exceed max_length")
 

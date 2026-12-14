@@ -15,6 +15,25 @@ _INTEGER = re.compile(r"[+-]?\d+\Z")
 _DECIMAL = re.compile(r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)\Z")
 _ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}\Z")
 
+# Deliberately excludes ZWJ (U+200D) and ZWNJ (U+200C): both can be
+# linguistically meaningful in Arabic and other scripts.
+_SUSPICIOUS_FORMAT_CHARACTERS = {
+    "\u00ad": "SOFT HYPHEN",
+    "\u061c": "ARABIC LETTER MARK",
+    "\u200b": "ZERO WIDTH SPACE",
+    "\u202a": "LEFT-TO-RIGHT EMBEDDING",
+    "\u202b": "RIGHT-TO-LEFT EMBEDDING",
+    "\u202c": "POP DIRECTIONAL FORMATTING",
+    "\u202d": "LEFT-TO-RIGHT OVERRIDE",
+    "\u202e": "RIGHT-TO-LEFT OVERRIDE",
+    "\u2060": "WORD JOINER",
+    "\u2066": "LEFT-TO-RIGHT ISOLATE",
+    "\u2067": "RIGHT-TO-LEFT ISOLATE",
+    "\u2068": "FIRST STRONG ISOLATE",
+    "\u2069": "POP DIRECTIONAL ISOLATE",
+    "\ufeff": "ZERO WIDTH NO-BREAK SPACE / BOM",
+}
+
 
 def _bound(name: str, value: Any) -> Optional[Decimal]:
     if value is None:
@@ -41,6 +60,7 @@ class FieldRule:
     max_value: Any = None
     allowed_characters: Optional[str] = None
     allow_arabic_digits: bool = True
+    warn_on_invisible_controls: bool = False
 
     def __post_init__(self) -> None:
         if not isinstance(self.data_type, str):
@@ -49,6 +69,10 @@ class FieldRule:
             raise ValueError("data_type must be text, integer, decimal, or date")
         if not isinstance(self.required, bool) or not isinstance(self.allow_arabic_digits, bool):
             raise TypeError("required and allow_arabic_digits must be bool values")
+        if not isinstance(self.warn_on_invisible_controls, bool):
+            raise TypeError("warn_on_invisible_controls must be a bool")
+        if self.warn_on_invisible_controls and self.data_type != "text":
+            raise ValueError("warn_on_invisible_controls applies only to text fields")
         for name, bound in (("min_length", self.min_length), ("max_length", self.max_length)):
             if bound is not None:
                 if isinstance(bound, bool) or not isinstance(bound, int):
@@ -100,13 +124,29 @@ def _has_local_digits(value: str) -> bool:
     return any("٠" <= c <= "٩" or "۰" <= c <= "۹" for c in value)
 
 
+def _invisible_control_issues(value: str, field_name: str) -> list[ValidationIssue]:
+    findings = []
+    for index, char in enumerate(value):
+        label = _SUSPICIOUS_FORMAT_CHARACTERS.get(char)
+        if label is not None:
+            findings.append(_issue(
+                "invisible_format_character",
+                f"Potentially misleading invisible format character: {label} (U+{ord(char):04X}).",
+                field_name,
+                severity="warning",
+                start=index,
+                end=index + 1,
+            ))
+    return findings
+
+
 def validate_field(value: Any, rule: FieldRule, *, field_name: str = "value") -> FieldValidationResult:
     """Validate text, integer, decimal, or ISO date data without mutating input.
 
     Arabic-Indic and Persian digits are accepted in numeric strings by default.
     Decimal strings use a period separator. Grouping separators and localized
-    date formats are not guessed. Parsed values and correction suggestions are
-    returned separately; callers decide whether to apply any suggestion.
+    date formats are not guessed. For text fields, suspicious invisible format
+    characters can optionally be reported as warnings without removing them.
     """
     if not isinstance(rule, FieldRule):
         raise TypeError("rule must be a FieldRule")
@@ -143,6 +183,8 @@ def validate_field(value: Any, rule: FieldRule, *, field_name: str = "value") ->
                 if char not in allowed:
                     errors.append(_issue("disallowed_character", f"Character {char!r} is not allowed.",
                                          field_name, start=index, end=index + 1))
+        if rule.warn_on_invisible_controls:
+            warnings.extend(_invisible_control_issues(value, field_name))
         return FieldValidationResult(value, value, not errors, tuple(errors), tuple(warnings))
 
     if isinstance(value, str) and not value.strip():

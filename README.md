@@ -4,9 +4,7 @@
 
 Practical Arabic text normalization and structured field validation for Python applications.
 
-MIYAR is an open-source, dependency-free Python toolkit for predictable Arabic text handling and explicit validation of common structured fields. It preserves the submitted value, reports machine-readable findings, and leaves every correction decision to the calling application.
-
-> مِعيار أدوات عملية تساعد المطورين على بناء تطبيقات تتعامل مع النصوص والبيانات العربية بوضوح واتساق.
+MIYAR is an open-source, dependency-free Python toolkit for predictable Arabic text handling and explicit validation of common structured fields. It preserves submitted values, reports machine-readable findings, and leaves correction decisions to the calling application.
 
 ## Features
 
@@ -16,10 +14,10 @@ MIYAR is an open-source, dependency-free Python toolkit for predictable Arabic t
 - Normalize whitespace without damaging punctuation.
 - Validate text, integer, decimal, and ISO date fields using declarative rules.
 - Validate complete flat records against named field rules, collecting errors and warnings in one result.
-- Return stable error codes, warnings, source offsets, parsed values, and non-destructive correction suggestions.
+- Optionally flag selected invisible Unicode formatting and bidirectional controls in text fields, with source offsets and no automatic removal.
+- Return stable error codes, warnings, parsed values, and non-destructive suggestions.
 - Preserve original input; no automatic rewriting or hidden locale assumptions.
-- Ships a PEP 561 typing marker for static type checkers.
-- No runtime dependencies; Python 3.9+.
+- Ships a PEP 561 typing marker; no runtime dependencies; Python 3.9+.
 
 ## Install
 
@@ -52,11 +50,26 @@ rules = {
 }
 result = validate_record(payload, rules)
 
-print(result.is_valid)                 # True
-print(result.value["quantity"])        # "١٢٣" (original preserved)
+print(result.is_valid)                  # True
+print(result.value["quantity"])         # "١٢٣" (original preserved)
 print(result.parsed_values["quantity"]) # 123
 print(result.warnings[0].code)         # localized_digits
 ```
+
+## Optional invisible Unicode format-control warnings
+
+Enable the opt-in check for text fields:
+
+```python
+from miyar import FieldRule, validate_field
+
+result = validate_field(
+    "reference\u202e123",
+    FieldRule(data_type="text", warn_on_invisible_controls=True),
+)
+```
+
+The check reports selected invisible formatting and bidirectional controls as `invisible_format_character` warnings with zero-based, end-exclusive offsets. It never removes or rejects the input. It is disabled by default and intentionally does not flag ZWJ or ZWNJ, which can be meaningful in Arabic and other scripts. A warning is a review signal, not proof of malicious input.
 
 ## Structured field validation
 
@@ -64,42 +77,33 @@ print(result.warnings[0].code)         # localized_digits
 
 | Type | Supported checks | Parsed value |
 |---|---|---|
-| `text` | required, minimum/maximum length, allowed characters | Original string |
+| `text` | required, minimum/maximum length, allowed characters, optional invisible-control inspection | Original string |
 | `integer` | required, minimum/maximum numeric value | `int` |
 | `decimal` | required, minimum/maximum numeric value | `Decimal` |
 | `date` | required, strict ISO `YYYY-MM-DD` calendar date | `datetime.date` |
 
 Use `validate_field` for one field and `validate_record` for a flat mapping. Record validation reports missing required values, aggregates field errors, and flags unknown keys as warnings by default. Set `reject_unknown_fields=True` to reject unknown keys. Nested records are not currently supported.
 
-Validation findings include stable codes such as `required`, `invalid_integer`, `invalid_date`, `min_value`, and `disallowed_character`. Character-level text findings include zero-based, end-exclusive offsets.
+Validation findings include stable codes such as `required`, `invalid_integer`, `invalid_date`, `min_value`, `disallowed_character`, and `invisible_format_character`. Character-level findings include zero-based, end-exclusive offsets.
 
 Arabic-Indic and Persian digits are accepted in numeric and ISO-date strings by default. Decimal strings use a period separator. MIYAR deliberately does not guess thousands separators, local date formats, phone-number plans, or country-specific identity rules.
 
 Warnings may include a suggested value, but MIYAR never applies it. The original value is always available as `result.value`.
 
-## Design principles
+## Synthetic Arabic test corpus
 
-1. **Explicit behavior:** transformations are opt-in where they may change spelling or meaning.
-2. **Non-destructive validation:** retain original input and return parsed values/suggestions separately.
-3. **No hidden dependencies:** the runtime package uses only the Python standard library.
-4. **Clear contracts:** stable issue codes and documented input constraints.
-5. **Arabic-first documentation:** practical guidance is provided in Arabic and English.
+The repository includes reusable synthetic regression cases for Arabic text, digits, dates, and edge cases, with no real personal data. [Read about the corpus](docs/en/arabic-corpus.md).
 
 ## Documentation
 
 - [Arabic guide](docs/ar/README.md)
-- [API reference](docs/en/api-reference.md)
+- [Arabic API reference](docs/ar/api-reference.md)
+- [Synthetic Arabic corpus](docs/en/arabic-corpus.md)
 - [English guide](docs/en/README.md)
 - [Contributing](CONTRIBUTING.md)
 - [Security policy](SECURITY.md)
 - [Changelog](CHANGELOG.md)
 - [Release guide](docs/releasing.md)
-
-## Runnable example
-
-```bash
-python examples/basic_usage.py
-```
 
 ## Development
 

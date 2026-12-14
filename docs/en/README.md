@@ -32,7 +32,7 @@ Diacritic removal preserves hamza and madda as parts of Arabic letters. Enable `
 
 ## Structured field validation
 
-Use `FieldRule` to declare constraints and `validate_field` to inspect a value:
+Use `FieldRule` to declare constraints and `validate_field` to inspect one value:
 
 ```python
 from miyar import FieldRule, validate_field
@@ -49,6 +49,29 @@ assert result.parsed_value == 123  # parsed separately
 assert result.warnings[0].code == "localized_digits"
 assert result.warnings[0].suggestion == "123"
 ```
+
+## Validate a complete record
+
+Use `validate_record` to apply a named rule to each field in a flat mapping:
+
+```python
+from miyar import FieldRule, validate_record
+
+payload = {"name": "Anwar", "quantity": "١٢٣"}
+rules = {
+    "name": FieldRule(data_type="text", required=True, min_length=2),
+    "quantity": FieldRule(data_type="integer", required=True, min_value=1, max_value=500),
+}
+result = validate_record(payload, rules)
+
+if result.is_valid:
+    parsed_payload = result.parsed_values
+else:
+    for issue in result.errors:
+        print(issue.field_name, issue.code)
+```
+
+Unknown input keys are warnings by default; set `reject_unknown_fields=True` to reject them. Nested records are not currently supported.
 
 Supported types are `text`, `integer`, `decimal`, and `date`. Dates use strict ISO `YYYY-MM-DD`; decimal strings use a period separator. Arabic-Indic and Persian digits are accepted by default in numeric and ISO date strings.
 

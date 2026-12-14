@@ -13,6 +13,7 @@ MIYAR is an open-source, dependency-free Python toolkit for predictable Arabic t
 - Convert Arabic-Indic digits (٠–٩) and Extended Arabic-Indic/Persian digits (۰–۹) to Western digits.
 - Normalize whitespace without damaging punctuation.
 - Validate text, integer, decimal, and ISO date fields using declarative rules.
+- Validate complete flat records against named field rules, collecting errors and warnings in one result.
 - Return stable error codes, warnings, source offsets, parsed values, and non-destructive correction suggestions.
 - Preserve original input; no automatic rewriting or hidden locale assumptions.
 - No runtime dependencies; Python 3.9+.
@@ -34,32 +35,24 @@ python -m pip install -e ".[dev]"
 ## Quick start
 
 ```python
-from miyar import (
-    FieldRule,
-    normalize_arabic,
-    to_western_digits,
-    validate_field,
-)
+from miyar import FieldRule, validate_record
 
-search_key = normalize_arabic(
-    "إِنَّ العَرَبِيَّةَ جميلةٌ",
-    remove_diacritics=True,
-    normalize_alef=True,
-)
-print(search_key)  # "ان العربية جميلة"
+payload = {
+    "name": "أحمد",
+    "quantity": "١٢٣",
+    "issue_date": "٢٠٢٦-١٢-١٤",
+}
+rules = {
+    "name": FieldRule(data_type="text", required=True, min_length=2),
+    "quantity": FieldRule(data_type="integer", required=True, min_value=1, max_value=500),
+    "issue_date": FieldRule(data_type="date", required=True),
+}
+result = validate_record(payload, rules)
 
-print(to_western_digits("رقم ١٢٣"))  # "رقم 123"
-
-result = validate_field(
-    "١٢٣",
-    FieldRule(data_type="integer", required=True, min_value=1, max_value=500),
-    field_name="quantity",
-)
-print(result.is_valid)       # True
-print(result.value)           # "١٢٣" (original input is preserved)
-print(result.parsed_value)    # 123
-print(result.warnings[0].code)  # "localized_digits"
-print(result.warnings[0].suggestion)  # "123"
+print(result.is_valid)                 # True
+print(result.value["quantity"])        # "١٢٣" (original preserved)
+print(result.parsed_values["quantity"]) # 123
+print(result.warnings[0].code)         # localized_digits
 ```
 
 ## Structured field validation
@@ -72,6 +65,8 @@ print(result.warnings[0].suggestion)  # "123"
 | `integer` | required, minimum/maximum numeric value | `int` |
 | `decimal` | required, minimum/maximum numeric value | `Decimal` |
 | `date` | required, strict ISO `YYYY-MM-DD` calendar date | `datetime.date` |
+
+Use `validate_field` for one field and `validate_record` for a flat mapping. Record validation reports missing required values, aggregates field errors, and flags unknown keys as warnings by default. Set `reject_unknown_fields=True` to reject unknown keys. Nested records are not currently supported.
 
 Validation findings include stable codes such as `required`, `invalid_integer`, `invalid_date`, `min_value`, and `disallowed_character`. Character-level text findings include zero-based, end-exclusive offsets.
 

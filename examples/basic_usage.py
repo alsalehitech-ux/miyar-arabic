@@ -7,6 +7,7 @@ from miyar import (
     to_eastern_arabic_digits,
     to_western_digits,
     validate_field,
+    validate_record,
     validate_text,
 )
 
@@ -34,10 +35,24 @@ def main() -> None:
         FieldRule(data_type="integer", required=True, min_value=1, max_value=500),
         field_name="quantity",
     )
-    print("Structured field valid:", quantity.is_valid)
+    print("Single field valid:", quantity.is_valid)
     print("Original value:", quantity.value)
     print("Parsed value:", quantity.parsed_value)
-    print("Warnings:", [issue.code for issue in quantity.warnings])
+
+    record = {
+        "name": "أحمد",
+        "quantity": "١٢٣",
+        "issue_date": "٢٠٢٦-١٢-١٤",
+    }
+    rules = {
+        "name": FieldRule(data_type="text", required=True, min_length=2),
+        "quantity": FieldRule(data_type="integer", required=True, min_value=1, max_value=500),
+        "issue_date": FieldRule(data_type="date", required=True),
+    }
+    record_result = validate_record(record, rules)
+    print("Record valid:", record_result.is_valid)
+    print("Parsed record:", dict(record_result.parsed_values))
+    print("Record warnings:", [issue.code for issue in record_result.warnings])
 
 
 if __name__ == "__main__":

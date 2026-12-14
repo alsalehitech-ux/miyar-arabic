@@ -1,6 +1,6 @@
 # مِعيار | MIYAR
 
-**أدوات عملية لتطبيع النصوص العربية والتحقق من الحقول المنظمة في تطبيقات Python.**
+**أدوات عملية لتطبيع النصوص العربية والتحقق من الحقول والسجلات المنظمة في تطبيقات Python.**
 
 مِعيار مكتبة مفتوحة المصدر وخفيفة، دون اعتماديات تشغيل خارجية. تساعد المطورين على التعامل مع النصوص العربية والتحقق من أنواع شائعة من البيانات المنظمة، مع الحفاظ على القيمة الأصلية وعدم تعديلها تلقائيًا.
 
@@ -11,6 +11,7 @@
 - تحويل الأرقام العربية الهندية (٠–٩) والممتدة المستخدمة في الفارسية (۰–۹) إلى الأرقام الغربية.
 - تنظيف المسافات مع الحفاظ على علامات الترقيم.
 - التحقق من حقول النصوص والأعداد الصحيحة والعشرية والتواريخ بصيغة ISO.
+- التحقق من سجل كامل أو حمولة نموذج وفق قواعد الحقول، وتجميع الأخطاء والتحذيرات في نتيجة واحدة.
 - نتائج منظمة تتضمن رموز أخطاء ثابتة وتحذيرات ومواضع الأحرف واقتراحات تصحيح.
 - الاحتفاظ بالنص الأصلي؛ لا يجري تطبيق أي تصحيح تلقائي.
 - لا تحتاج المكتبة إلى حزم خارجية أثناء التشغيل، وتدعم Python 3.9 فأحدث.
@@ -32,25 +33,24 @@ python -m pip install -e ".[dev]"
 ## مثال سريع
 
 ```python
-from miyar import FieldRule, normalize_arabic, validate_field
+from miyar import FieldRule, validate_record
 
-search_key = normalize_arabic(
-    "إِنَّ العَرَبِيَّةَ جميلةٌ",
-    remove_diacritics=True,
-    normalize_alef=True,
-)
+payload = {
+    "name": "أحمد",
+    "quantity": "١٢٣",
+    "issue_date": "٢٠٢٦-١٢-١٤",
+}
+rules = {
+    "name": FieldRule(data_type="text", required=True, min_length=2),
+    "quantity": FieldRule(data_type="integer", required=True, min_value=1, max_value=500),
+    "issue_date": FieldRule(data_type="date", required=True),
+}
+result = validate_record(payload, rules)
 
-result = validate_field(
-    "١٢٣",
-    FieldRule(data_type="integer", required=True, min_value=1, max_value=500),
-    field_name="quantity",
-)
-
-print(result.is_valid)        # True
-print(result.value)            # "١٢٣" — القيمة الأصلية محفوظة
-print(result.parsed_value)     # 123
-print(result.warnings[0].code) # localized_digits
-print(result.warnings[0].suggestion) # 123
+print(result.is_valid)                  # True
+print(result.value["quantity"])         # "١٢٣" — الأصل محفوظ
+print(result.parsed_values["quantity"]) # 123
+print(result.warnings[0].code)          # localized_digits
 ```
 
 ## أنواع الحقول المدعومة
@@ -61,6 +61,8 @@ print(result.warnings[0].suggestion) # 123
 | `integer` | مطلوب، الحد الأدنى/الأقصى للقيمة | `int` |
 | `decimal` | مطلوب، الحد الأدنى/الأقصى للقيمة | `Decimal` |
 | `date` | مطلوب، تاريخ تقويمي بصيغة `YYYY-MM-DD` | `datetime.date` |
+
+استخدم `validate_field` للتحقق من حقل واحد، و`validate_record` للتحقق من سجل مسطح. تجمع عملية التحقق أخطاء الحقول، وتكشف الحقول المطلوبة الناقصة، وتتعامل مع المفاتيح غير المعروفة بوصفها تحذيرات افتراضيًا. لتصبح المفاتيح غير المعروفة أخطاء، استخدم `reject_unknown_fields=True`. لا يدعم الإصدار الحالي السجلات المتداخلة.
 
 تتضمن النتائج رموزًا ثابتة مثل `required` و`invalid_integer` و`invalid_date` و`min_value` و`disallowed_character`. وتتضمن أخطاء الأحرف مواضع بداية ونهاية محسوبة من الصفر، ونقطة النهاية غير مشمولة.
 

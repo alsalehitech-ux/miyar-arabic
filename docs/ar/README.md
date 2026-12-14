@@ -50,12 +50,7 @@ to_eastern_arabic_digits("رقم 123") # رقم ١٢٣
 ```python
 from miyar import FieldRule, validate_field
 
-rule = FieldRule(
-    data_type="integer",
-    required=True,
-    min_value=1,
-    max_value=500,
-)
+rule = FieldRule(data_type="integer", required=True, min_value=1, max_value=500)
 result = validate_field("١٢٣", rule, field_name="quantity")
 
 print(result.is_valid)       # True
@@ -65,9 +60,30 @@ print(result.warnings[0].code)       # localized_digits
 print(result.warnings[0].suggestion) # 123
 ```
 
+### التحقق من سجل كامل
+
+```python
+from miyar import FieldRule, validate_record
+
+payload = {"name": "أحمد", "quantity": "١٢٣"}
+rules = {
+    "name": FieldRule(data_type="text", required=True, min_length=2),
+    "quantity": FieldRule(data_type="integer", required=True, min_value=1, max_value=500),
+}
+result = validate_record(payload, rules)
+
+if result.is_valid:
+    parsed_payload = result.parsed_values
+else:
+    for issue in result.errors:
+        print(issue.field_name, issue.code)
+```
+
+المفاتيح غير المعرفة في القواعد تظهر كتحذيرات افتراضيًا. استخدم `reject_unknown_fields=True` لرفضها. التحقق من السجلات المتداخلة غير مدعوم حاليًا.
+
 الأنواع المدعومة: `text` و`integer` و`decimal` و`date`. التاريخ يقبل صيغة ISO الصارمة `YYYY-MM-DD` فقط. العدد العشري يستخدم النقطة فاصلًا عشريًا. لا تخمّن المكتبة فواصل الآلاف أو صيغ التواريخ المحلية أو قواعد أرقام الهواتف والهويات الخاصة بدولة معينة.
 
-تحتوي كل نتيجة على القيمة الأصلية `value`، والقيمة المحللة `parsed_value`، وحالة `is_valid`، وقائمتي `errors` و`warnings`. وقد يتضمن كل عنصر رمزًا ثابتًا وموضعًا واقتراحًا. لا تطبق المكتبة الاقتراحات تلقائيًا.
+تحتوي كل نتيجة على القيمة الأصلية `value`، والقيمة المحللة `parsed_value`، وحالة `is_valid`، وقائمتي `errors` و`warnings`. لا تطبق المكتبة الاقتراحات تلقائيًا.
 
 ## الاختبارات محليًا
 

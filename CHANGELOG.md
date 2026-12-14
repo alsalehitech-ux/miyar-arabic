@@ -2,6 +2,12 @@
 
 All notable changes to MIYAR will be documented in this file.
 
+## Unreleased
+
+- Add an opt-in warning for selected invisible Unicode format and bidirectional controls in text fields, with source offsets and no automatic rewriting.
+- Add a reusable synthetic Arabic regression corpus covering names, Arabic and Persian digits, numeric separators, ISO dates, empty values, and Arabic-script join controls.
+- Expand Arabic and English documentation for Unicode control inspection and corpus coverage.
+
 ## 0.2.0
 
 - Add declarative validation for text, integer, decimal, and ISO date fields.

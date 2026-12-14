@@ -83,6 +83,10 @@ The library intentionally does not guess grouping separators, local date formats
 
 The original `validate_text` function remains available for simple required, length, and allowed-character checks.
 
+## Releasing
+
+See the [release guide](../releasing.md) for the PyPI Trusted Publishing setup and release checklist.
+
 ## Tests
 
 ```bash

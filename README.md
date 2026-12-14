@@ -16,6 +16,7 @@ MIYAR is an open-source, dependency-free Python toolkit for predictable Arabic t
 - Validate complete flat records against named field rules, collecting errors and warnings in one result.
 - Return stable error codes, warnings, source offsets, parsed values, and non-destructive correction suggestions.
 - Preserve original input; no automatic rewriting or hidden locale assumptions.
+- Ships a PEP 561 typing marker for static type checkers.
 - No runtime dependencies; Python 3.9+.
 
 ## Install

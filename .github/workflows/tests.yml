@@ -31,8 +31,15 @@ jobs:
       - run: python -m pytest
       - run: python examples/basic_usage.py
       - run: python -m build
+      - run: python -m twine check dist/*
       - name: Smoke-test the built wheel outside the repository
         run: |
           python -m pip install --no-deps --force-reinstall dist/*.whl
           cd "$RUNNER_TEMP"
-          python -c "from miyar import normalize_arabic; assert normalize_arabic('مُعيار', remove_diacritics=True) == 'معيار'"
+          python -c "from importlib.resources import files; from miyar import normalize_arabic; assert normalize_arabic('مُعيار', remove_diacritics=True) == 'معيار'; assert files('miyar').joinpath('py.typed').is_file()"
+          python -m pip check
+      - name: Smoke-test the source distribution outside the repository
+        run: |
+          python -m pip install --no-deps --force-reinstall dist/*.tar.gz
+          cd "$RUNNER_TEMP"
+          python -c "from importlib.resources import files; from miyar import FieldRule, validate_record; result = validate_record({'count': '١٢'}, {'count': FieldRule(data_type='integer', required=True)}); assert result.is_valid and result.parsed_values['count'] == 12; assert files('miyar').joinpath('py.typed').is_file()"

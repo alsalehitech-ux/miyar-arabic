@@ -98,6 +98,13 @@ def test_validation_rejects_non_string_values():
 def test_normalization_applies_unicode_nfc():
     assert normalize_arabic("ا\u0654") == "أ"
 
+def test_remove_diacritics_handles_precomposed_hamza_letters():
+    assert normalize_arabic("أإآ", remove_diacritics=True) == "ااا"
+
+
+def test_remove_diacritics_handles_decomposed_hamza():
+    assert normalize_arabic("ا\u0654", remove_diacritics=True) == "ا"
+
 
 def test_normalization_does_not_remove_arabic_punctuation():
     assert normalize_arabic("مرحبا، كيف حالك؟", remove_diacritics=True) == "مرحبا، كيف حالك؟"

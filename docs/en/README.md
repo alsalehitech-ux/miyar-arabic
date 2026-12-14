@@ -30,6 +30,8 @@ key = normalize_arabic(
 
 Converting taa marbuta to haa or alef maqsura to yaa can alter spelling. Use those options only when appropriate, for example for internal search keys rather than user-facing text.
 
+Diacritic removal preserves hamza and madda as parts of Arabic letters. To fold hamza-bearing alefs to plain alef, explicitly enable `normalize_alef=True`.
+
 ## Digits
 
 `to_western_digits` accepts both Arabic-Indic digits (٠–٩) and Extended Arabic-Indic/Persian digits (۰–۹), converting them to Western digits (0–9). `to_eastern_arabic_digits` converts Western digits to the Arabic-Indic set (٠–٩) only.

@@ -103,3 +103,16 @@ def test_validate_field_rejects_bad_arguments():
         validate_field("x", "text")  # type: ignore[arg-type]
     with pytest.raises(TypeError):
         validate_field("x", FieldRule(), field_name=" ")
+
+
+def test_decimal_accepts_finite_float_values_with_exponent_notation():
+    result = validate_field(1e20, FieldRule(data_type="decimal"))
+    assert result.is_valid
+    assert result.parsed_value == Decimal("1e20")
+    assert validate_field("1e20", FieldRule(data_type="decimal")).errors[0].code == "invalid_decimal"
+
+
+def test_integer_accepts_integral_decimal_objects_but_not_floats():
+    assert validate_field(Decimal("3.0"), FieldRule(data_type="integer")).parsed_value == 3
+    assert validate_field(Decimal("3.5"), FieldRule(data_type="integer")).errors[0].code == "invalid_integer"
+    assert validate_field(3.0, FieldRule(data_type="integer")).errors[0].code == "invalid_type"

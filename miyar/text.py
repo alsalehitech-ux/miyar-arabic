@@ -55,6 +55,16 @@ def normalize_arabic(
     """
     if not isinstance(value, str):
         raise TypeError("value must be a string")
+    for name, option in (
+        ("normalize_alef", normalize_alef),
+        ("normalize_yaa", normalize_yaa),
+        ("normalize_taa_marbuta", normalize_taa_marbuta),
+        ("remove_diacritics", remove_diacritics),
+        ("remove_tatweel", remove_tatweel),
+        ("normalize_spaces", normalize_spaces),
+    ):
+        if not isinstance(option, bool):
+            raise TypeError(f"{name} must be a bool")
 
     # NFC composes canonical letter-plus-hamza sequences before mark removal.
     # Hamza and madda are orthographic parts of letters, not optional vowels.
@@ -106,6 +116,8 @@ def validate_text(
     """
     if value is not None and not isinstance(value, str):
         raise TypeError("value must be a string or None")
+    if not isinstance(required, bool):
+        raise TypeError("required must be a bool")
     for name, bound in (("min_length", min_length), ("max_length", max_length)):
         if bound is not None:
             if isinstance(bound, bool) or not isinstance(bound, int):

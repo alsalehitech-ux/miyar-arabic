@@ -4,6 +4,8 @@ All notable changes to MIYAR will be documented in this file.
 
 ## Unreleased
 
+- Reject non-boolean values for normalization switches and the `required` validation option.
+
 - Preserve hamza and madda letter components during diacritic removal; alef folding remains an explicit option.
 
 - Clarify the two Arabic digit sets accepted for Western conversion and the single Arabic-Indic output set.

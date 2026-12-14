@@ -101,3 +101,18 @@ def test_normalization_applies_unicode_nfc():
 
 def test_normalization_does_not_remove_arabic_punctuation():
     assert normalize_arabic("مرحبا، كيف حالك؟", remove_diacritics=True) == "مرحبا، كيف حالك؟"
+
+@pytest.mark.parametrize("kwargs", [
+    {"min_length": 1.5},
+    {"max_length": 2.5},
+    {"min_length": True},
+    {"max_length": False},
+])
+def test_validation_rejects_non_integer_length_limits(kwargs):
+    with pytest.raises(TypeError):
+        validate_text("مرحبا", **kwargs)
+
+
+def test_validation_rejects_non_string_allowed_characters():
+    with pytest.raises(TypeError):
+        validate_text("مرحبا", allowed_characters=["م", "ر"])  # type: ignore[arg-type]

@@ -28,32 +28,46 @@ search_key = normalize_arabic(
 )
 ```
 
-تنبيه: تحويل التاء المربوطة إلى هاء أو الألف المقصورة إلى ياء قد يغيّر الكتابة؛ استخدمه فقط إذا كان مناسبًا لغرضك، مثل إعداد مفاتيح بحث غير معروضة للمستخدم.
+تحويل التاء المربوطة إلى هاء أو الألف المقصورة إلى ياء قد يغيّر الكتابة؛ استخدمه فقط عندما يناسب الغرض، مثل إعداد مفاتيح بحث داخلية.
 
-إزالة التشكيل تحافظ على الهمزة والمدّة بوصفهما جزءًا من بنية الحرف؛ إذا أردت توحيد الألف المهموزة إلى ألف مجردة، فعّل `normalize_alef=True` صراحةً.
+إزالة التشكيل تحافظ على الهمزة والمدّة بوصفهما جزءًا من بنية الحرف. لتوحيد الألف المهموزة إلى ألف مجردة، فعّل `normalize_alef=True` صراحةً.
 
 ## الأرقام
 
-تدعم \`to_western_digits\` مجموعتين: الأرقام العربية الهندية (٠–٩) والأرقام العربية الهندية الممتدة المستخدمة في الفارسية (۰–۹)، وتحولهما إلى الأرقام الغربية (0–9). أما \`to_eastern_arabic_digits\` فتحول الأرقام الغربية إلى المجموعة العربية الهندية (٠–٩) فقط.
+تدعم `to_western_digits` مجموعتين: الأرقام العربية الهندية (٠–٩) والممتدة المستخدمة في الفارسية (۰–۹)، وتحولهما إلى الأرقام الغربية (0–9). أما `to_eastern_arabic_digits` فتحول الأرقام الغربية إلى المجموعة العربية الهندية (٠–٩).
 
 ```python
 from miyar import to_western_digits, to_eastern_arabic_digits
 
-to_western_digits("رقم ١٢٣")       # رقم 123
+to_western_digits("رقم ١٢٣")        # رقم 123
 to_eastern_arabic_digits("رقم 123") # رقم ١٢٣
 ```
 
-## التحقق من المدخلات
+## التحقق من النصوص والحقول المنظمة
+
+تُبقي `validate_text` متاحة للتحقق الأساسي من النص. وللحقول المنظمة استخدم `FieldRule` و`validate_field`:
 
 ```python
-from miyar import validate_text
+from miyar import FieldRule, validate_field
 
-result = validate_text("مرحبا", required=True, min_length=2, max_length=40)
-if not result.is_valid:
-    print(result.errors)
+rule = FieldRule(
+    data_type="integer",
+    required=True,
+    min_value=1,
+    max_value=500,
+)
+result = validate_field("١٢٣", rule, field_name="quantity")
+
+print(result.is_valid)       # True
+print(result.value)          # "١٢٣" — القيمة الأصلية
+print(result.parsed_value)   # 123
+print(result.warnings[0].code)       # localized_digits
+print(result.warnings[0].suggestion) # 123
 ```
 
-طول النص محسوب بوحدات Unicode code points، وليس بعدد المحارف المرئية المركبة.
+الأنواع المدعومة: `text` و`integer` و`decimal` و`date`. التاريخ يقبل صيغة ISO الصارمة `YYYY-MM-DD` فقط. العدد العشري يستخدم النقطة فاصلًا عشريًا. لا تخمّن المكتبة فواصل الآلاف أو صيغ التواريخ المحلية أو قواعد أرقام الهواتف والهويات الخاصة بدولة معينة.
+
+تحتوي كل نتيجة على القيمة الأصلية `value`، والقيمة المحللة `parsed_value`، وحالة `is_valid`، وقائمتي `errors` و`warnings`. وقد يتضمن كل عنصر رمزًا ثابتًا وموضعًا واقتراحًا. لا تطبق المكتبة الاقتراحات تلقائيًا.
 
 ## الاختبارات محليًا
 

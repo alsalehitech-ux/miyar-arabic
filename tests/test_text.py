@@ -96,7 +96,7 @@ def test_validation_rejects_non_string_values():
 
 
 def test_normalization_applies_unicode_nfc():
-    assert normalize_arabic("ا\\u0654") == "أ"
+    assert normalize_arabic("ا\u0654") == "أ"
 
 
 def test_normalization_does_not_remove_arabic_punctuation():

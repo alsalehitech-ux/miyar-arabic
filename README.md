@@ -1,23 +1,25 @@
 # مِعيار | MIYAR
 
-Practical Arabic text utilities for Python applications.
+Practical Arabic text normalization and structured field validation for Python applications.
 
-MIYAR is an open-source, dependency-free Python toolkit for predictable Arabic text normalization, digit conversion, whitespace cleanup, and lightweight validation.
+MIYAR is an open-source, dependency-free Python toolkit for predictable Arabic text handling and explicit validation of common structured fields. It preserves the submitted value, reports machine-readable findings, and leaves every correction decision to the calling application.
 
-> مِعيار مجموعة أدوات صغيرة وعملية للمطورين لبناء تطبيقات عربية أكثر اتساقًا.
+> مِعيار أدوات عملية تساعد المطورين على بناء تطبيقات تتعامل مع النصوص والبيانات العربية بوضوح واتساق.
 
 ## Features
 
 - Normalize common Arabic letter variants with explicit options.
-- Remove Arabic diacritics and tatweel when requested.
-- Convert Arabic-Indic digits (٠–٩) and Extended Arabic-Indic/Persian digits (۰–۹) to Western digits; convert Western digits to Arabic-Indic digits (٠–٩).
+- Remove Arabic diacritics and tatweel when requested, while preserving hamza, madda, and meaningful Arabic signs.
+- Convert Arabic-Indic digits (٠–٩) and Extended Arabic-Indic/Persian digits (۰–۹) to Western digits.
 - Normalize whitespace without damaging punctuation.
-- Validate required text, length limits, and allowed character sets.
+- Validate text, integer, decimal, and ISO date fields using declarative rules.
+- Return stable error codes, warnings, source offsets, parsed values, and non-destructive correction suggestions.
+- Preserve original input; no automatic rewriting or hidden locale assumptions.
 - No runtime dependencies; Python 3.9+.
 
 ## Install
 
-Until the first package release is published to PyPI, install directly from GitHub:
+The first PyPI release is not published yet. Install directly from GitHub:
 
 ```bash
 python -m pip install git+https://github.com/alsalehitech-ux/miyar-arabic.git
@@ -32,27 +34,58 @@ python -m pip install -e ".[dev]"
 ## Quick start
 
 ```python
-from miyar import normalize_arabic, to_western_digits, validate_text
+from miyar import (
+    FieldRule,
+    normalize_arabic,
+    to_western_digits,
+    validate_field,
+)
 
-clean = normalize_arabic(
+search_key = normalize_arabic(
     "إِنَّ العَرَبِيَّةَ جميلةٌ",
     remove_diacritics=True,
     normalize_alef=True,
 )
-print(clean)  # "ان العربية جميلة"
+print(search_key)  # "ان العربية جميلة"
 
 print(to_western_digits("رقم ١٢٣"))  # "رقم 123"
 
-result = validate_text("مرحبا", required=True, min_length=2, max_length=20)
-print(result.is_valid)  # True
+result = validate_field(
+    "١٢٣",
+    FieldRule(data_type="integer", required=True, min_value=1, max_value=500),
+    field_name="quantity",
+)
+print(result.is_valid)       # True
+print(result.value)           # "١٢٣" (original input is preserved)
+print(result.parsed_value)    # 123
+print(result.warnings[0].code)  # "localized_digits"
+print(result.warnings[0].suggestion)  # "123"
 ```
+
+## Structured field validation
+
+`FieldRule` supports:
+
+| Type | Supported checks | Parsed value |
+|---|---|---|
+| `text` | required, minimum/maximum length, allowed characters | Original string |
+| `integer` | required, minimum/maximum numeric value | `int` |
+| `decimal` | required, minimum/maximum numeric value | `Decimal` |
+| `date` | required, strict ISO `YYYY-MM-DD` calendar date | `datetime.date` |
+
+Validation findings include stable codes such as `required`, `invalid_integer`, `invalid_date`, `min_value`, and `disallowed_character`. Character-level text findings include zero-based, end-exclusive offsets.
+
+Arabic-Indic and Persian digits are accepted in numeric and ISO-date strings by default. Decimal strings use a period separator. MIYAR deliberately does not guess thousands separators, local date formats, phone-number plans, or country-specific identity rules.
+
+Warnings may include a suggested value, but MIYAR never applies it. The original value is always available as `result.value`.
 
 ## Design principles
 
-1. **Explicit behavior:** transformations are opt-in where they may change meaning.
-2. **No hidden dependencies:** the core package uses only the Python standard library.
-3. **Tested behavior:** public functions have automated tests.
-4. **Arabic-first documentation:** examples and guidance are provided in Arabic and English.
+1. **Explicit behavior:** transformations are opt-in where they may change spelling or meaning.
+2. **Non-destructive validation:** retain original input and return parsed values/suggestions separately.
+3. **No hidden dependencies:** the runtime package uses only the Python standard library.
+4. **Clear contracts:** stable issue codes and documented input constraints.
+5. **Arabic-first documentation:** practical guidance is provided in Arabic and English.
 
 ## Documentation
 
@@ -63,8 +96,6 @@ print(result.is_valid)  # True
 - [Changelog](CHANGELOG.md)
 
 ## Runnable example
-
-Run the complete API example from the repository root:
 
 ```bash
 python examples/basic_usage.py
@@ -79,7 +110,7 @@ python -m pytest
 
 ## Project status
 
-Early development (0.1.0). APIs may evolve before 1.0.0. Bug reports and focused contributions are welcome.
+Version 0.2.0, early development. Public APIs may evolve before 1.0.0. Focused bug reports and contributions are welcome.
 
 ## License
 

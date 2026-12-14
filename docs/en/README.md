@@ -14,9 +14,9 @@ For local development:
 python -m pip install -e ".[dev]"
 ```
 
-## Normalization
+## Arabic text normalization
 
-Letter folding is opt-in. This avoids silently changing spelling:
+Letter folding is opt-in to avoid silently changing spelling:
 
 ```python
 from miyar import normalize_arabic
@@ -28,32 +28,37 @@ key = normalize_arabic(
 )
 ```
 
-Converting taa marbuta to haa or alef maqsura to yaa can alter spelling. Use those options only when appropriate, for example for internal search keys rather than user-facing text.
+Diacritic removal preserves hamza and madda as parts of Arabic letters. Enable `normalize_alef=True` explicitly when hamza-bearing alefs should be folded for a search key.
 
-Diacritic removal preserves hamza and madda as parts of Arabic letters. To fold hamza-bearing alefs to plain alef, explicitly enable `normalize_alef=True`.
+## Structured field validation
 
-## Digits
-
-`to_western_digits` accepts both Arabic-Indic digits (٠–٩) and Extended Arabic-Indic/Persian digits (۰–۹), converting them to Western digits (0–9). `to_eastern_arabic_digits` converts Western digits to the Arabic-Indic set (٠–٩) only.
+Use `FieldRule` to declare constraints and `validate_field` to inspect a value:
 
 ```python
-from miyar import to_western_digits, to_eastern_arabic_digits
+from miyar import FieldRule, validate_field
 
-to_western_digits("رقم ١٢٣")        # "رقم 123"
-to_eastern_arabic_digits("رقم 123") # "رقم ١٢٣"
+result = validate_field(
+    "١٢٣",
+    FieldRule(data_type="integer", required=True, min_value=1, max_value=500),
+    field_name="quantity",
+)
+
+assert result.is_valid
+assert result.value == "١٢٣"       # original input is retained
+assert result.parsed_value == 123  # parsed separately
+assert result.warnings[0].code == "localized_digits"
+assert result.warnings[0].suggestion == "123"
 ```
 
-## Validation
+Supported types are `text`, `integer`, `decimal`, and `date`. Dates use strict ISO `YYYY-MM-DD`; decimal strings use a period separator. Arabic-Indic and Persian digits are accepted by default in numeric and ISO date strings.
 
-```python
-from miyar import validate_text
+Validation returns stable issue codes, severity, field names, and optional character spans and suggestions. Suggestions are informational: MIYAR never changes the submitted value.
 
-result = validate_text("hello", required=True, min_length=2, max_length=40)
-if not result.is_valid:
-    print(result.errors)
-```
+The library intentionally does not guess grouping separators, local date formats, phone-number plans, or country-specific identity rules. Such rules require explicit, authoritative regional specifications.
 
-Length is measured in Unicode code points, not grapheme clusters.
+## Legacy basic text validation
+
+The original `validate_text` function remains available for simple required, length, and allowed-character checks.
 
 ## Tests
 

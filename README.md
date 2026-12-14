@@ -90,6 +90,7 @@ Warnings may include a suggested value, but MIYAR never applies it. The original
 - [Contributing](CONTRIBUTING.md)
 - [Security policy](SECURITY.md)
 - [Changelog](CHANGELOG.md)
+- [Release guide](docs/releasing.md)
 
 ## Runnable example
 

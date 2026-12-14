@@ -65,6 +65,27 @@ def test_string_functions_reject_non_strings(function):
         function(None)
 
 
+@pytest.mark.parametrize(
+    "option",
+    [
+        "normalize_alef",
+        "normalize_yaa",
+        "normalize_taa_marbuta",
+        "remove_diacritics",
+        "remove_tatweel",
+        "normalize_spaces",
+    ],
+)
+def test_normalization_rejects_non_boolean_options(option):
+    with pytest.raises(TypeError):
+        normalize_arabic("مرحبا", **{option: 1})
+
+
+def test_validation_rejects_non_boolean_required():
+    with pytest.raises(TypeError):
+        validate_text("مرحبا", required=1)
+
+
 def test_validation_rejects_invalid_bounds():
     with pytest.raises(ValueError):
         validate_text("abc", min_length=5, max_length=2)

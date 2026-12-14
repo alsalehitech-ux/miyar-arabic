@@ -1,0 +1,51 @@
+# دليل مِعيار العربي
+
+## التثبيت
+
+```bash
+pip install miyar-arabic
+```
+
+## توحيد النص
+
+لا تغيّر `normalize_arabic` الحروف افتراضيًا. فعّل كل تحويل تحتاجه صراحةً:
+
+```python
+from miyar import normalize_arabic
+
+search_key = normalize_arabic(
+    "إدارةُ الأنظمة",
+    normalize_alef=True,
+    remove_diacritics=True,
+)
+```
+
+تنبيه: تحويل التاء المربوطة إلى هاء أو الألف المقصورة إلى ياء قد يغيّر الكتابة؛ استخدمه فقط إذا كان مناسبًا لغرضك، مثل إعداد مفاتيح بحث غير معروضة للمستخدم.
+
+## الأرقام
+
+```python
+from miyar import to_western_digits, to_eastern_arabic_digits
+
+to_western_digits("رقم ١٢٣")       # رقم 123
+to_eastern_arabic_digits("رقم 123") # رقم ١٢٣
+```
+
+## التحقق من المدخلات
+
+```python
+from miyar import validate_text
+
+result = validate_text("مرحبا", required=True, min_length=2, max_length=40)
+if not result.is_valid:
+    print(result.errors)
+```
+
+طول النص محسوب بوحدات Unicode code points، وليس بعدد المحارف المرئية المركبة.
+
+## الاختبارات محليًا
+
+```bash
+python -m pip install -e ".[dev]"
+python -m pytest
+```

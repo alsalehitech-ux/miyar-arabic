@@ -99,7 +99,8 @@ def validate_text(
     """Validate basic text constraints and return all detected errors.
 
     Length is measured in Python Unicode code points, not grapheme clusters.
-    Empty/whitespace-only input is accepted unless ``required=True``.
+    ``None`` is treated as an absent optional value. For supplied strings,
+    including empty or whitespace-only strings, length limits apply after trimming.
     """
     if value is not None and not isinstance(value, str):
         raise TypeError("value must be a string or None")
@@ -122,7 +123,9 @@ def validate_text(
 
     if required and not measured:
         errors.append("required")
-    if measured and min_length is not None and len(measured) < min_length:
+    # None means "not supplied" when the field is optional; an explicitly
+    # supplied empty/whitespace-only string still has length zero.
+    if value is not None and min_length is not None and len(measured) < min_length:
         errors.append("min_length")
     if max_length is not None and len(measured) > max_length:
         errors.append("max_length")

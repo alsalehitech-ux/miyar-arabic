@@ -103,7 +103,7 @@ def test_remove_diacritics_handles_precomposed_hamza_letters():
 
 
 def test_remove_diacritics_handles_decomposed_hamza():
-    assert normalize_arabic("ا\\u0654", remove_diacritics=True) == "ا"
+    assert normalize_arabic("ا\u0654", remove_diacritics=True) == "ا"
 
 
 def test_normalization_does_not_remove_arabic_punctuation():

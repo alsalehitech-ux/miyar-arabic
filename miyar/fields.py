@@ -205,20 +205,38 @@ def validate_field(value: Any, rule: FieldRule, *, field_name: str = "value") ->
     if rule.data_type == "integer":
         if isinstance(value, int):
             parsed_number = Decimal(value)
-        elif not _INTEGER.fullmatch(candidate):
-            errors.append(_issue("invalid_integer", "Expected a whole number without grouping separators.", field_name))
-            return FieldValidationResult(value, None, False, tuple(errors), tuple(warnings))
-        else:
+        elif isinstance(value, Decimal):
+            if not value.is_finite():
+                errors.append(_issue("invalid_number", "The number must be finite.", field_name))
+                return FieldValidationResult(value, None, False, tuple(errors), tuple(warnings))
+            if value != value.to_integral_value():
+                errors.append(_issue("invalid_integer", "Expected a whole-number value.", field_name))
+                return FieldValidationResult(value, None, False, tuple(errors), tuple(warnings))
+            parsed_number = value
+        elif isinstance(value, str) and _INTEGER.fullmatch(candidate):
             parsed_number = Decimal(candidate)
+        else:
+            errors.append(_issue("invalid_type" if not isinstance(value, str) else "invalid_integer",
+                                 "Expected an integer, an integral Decimal, or a whole-number string.",
+                                 field_name))
+            return FieldValidationResult(value, None, False, tuple(errors), tuple(warnings))
         parsed_value: Any = int(parsed_number)
     else:
-        if not _DECIMAL.fullmatch(candidate):
-            errors.append(_issue("invalid_decimal", "Expected a decimal using a period separator.", field_name))
-            return FieldValidationResult(value, None, False, tuple(errors), tuple(warnings))
-        try:
-            parsed_number = Decimal(candidate)
-        except InvalidOperation:
-            errors.append(_issue("invalid_decimal", "The value is not a valid decimal number.", field_name))
+        if isinstance(value, float):
+            parsed_number = Decimal(str(value))
+        elif isinstance(value, (int, Decimal)):
+            parsed_number = Decimal(str(value))
+        elif isinstance(value, str):
+            if not _DECIMAL.fullmatch(candidate):
+                errors.append(_issue("invalid_decimal", "Expected a decimal using a period separator.", field_name))
+                return FieldValidationResult(value, None, False, tuple(errors), tuple(warnings))
+            try:
+                parsed_number = Decimal(candidate)
+            except InvalidOperation:
+                errors.append(_issue("invalid_decimal", "The value is not a valid decimal number.", field_name))
+                return FieldValidationResult(value, None, False, tuple(errors), tuple(warnings))
+        else:
+            errors.append(_issue("invalid_type", "Expected a numeric value or decimal string.", field_name))
             return FieldValidationResult(value, None, False, tuple(errors), tuple(warnings))
         if not parsed_number.is_finite():
             errors.append(_issue("invalid_number", "The number must be finite.", field_name))

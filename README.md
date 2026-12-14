@@ -86,6 +86,7 @@ Warnings may include a suggested value, but MIYAR never applies it. The original
 ## Documentation
 
 - [Arabic guide](docs/ar/README.md)
+- [API reference](docs/en/api-reference.md)
 - [English guide](docs/en/README.md)
 - [Contributing](CONTRIBUTING.md)
 - [Security policy](SECURITY.md)

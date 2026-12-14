@@ -81,6 +81,7 @@ print(result.warnings[0].code)          # localized_digits
 ## التوثيق
 
 - [دليل الاستخدام العربي](docs/ar/README.md)
+- [مرجع الواجهة البرمجية](docs/ar/api-reference.md)
 - [English guide](docs/en/README.md)
 - [المساهمة](CONTRIBUTING.md)
 - [سياسة الأمان](SECURITY.md)

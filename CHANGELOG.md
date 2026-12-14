@@ -10,6 +10,7 @@ All notable changes to MIYAR will be documented in this file.
 - Preserve original field values and expose parsed values separately.
 - Accept Arabic-Indic and Extended Arabic-Indic digits in numeric and ISO-date strings by default.
 - Reject ambiguous numeric grouping and non-ISO date formats instead of guessing.
+- Handle finite decimal float objects and integral Decimal inputs explicitly; keep exponent notation out of decimal strings.
 - Add the PEP 561 typing marker and verify it is included in the built package.
 - Validate distribution metadata with twine and smoke-test both wheel and source distributions.
 - Expand Arabic and English documentation and runnable examples.

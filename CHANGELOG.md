@@ -4,6 +4,9 @@ All notable changes to MIYAR will be documented in this file.
 
 ## Unreleased
 
+- Extend optional Arabic diacritic removal to Arabic Extended mark ranges.
+- Update GitHub Actions to current major releases and declare Python 3.13/3.14 classifiers.
+
 - Fix minimum-length validation for explicitly supplied empty and whitespace-only strings.
 - Add a runnable end-to-end usage example and execute it in CI.
 

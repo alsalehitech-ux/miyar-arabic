@@ -1,6 +1,4 @@
 import json
-from datetime import date
-from decimal import Decimal
 from pathlib import Path
 
 import pytest
@@ -54,6 +52,8 @@ def test_invisible_control_scan_preserves_arabic_joiners():
     assert result.warnings == ()
 
 
-def test_invisible_control_option_requires_bool():
+def test_invisible_control_option_requires_bool_and_text_field():
     with pytest.raises(TypeError):
         FieldRule(warn_on_invisible_controls=1)
+    with pytest.raises(ValueError):
+        FieldRule(data_type="integer", warn_on_invisible_controls=True)

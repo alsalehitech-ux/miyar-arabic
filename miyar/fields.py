@@ -11,9 +11,9 @@ from typing import Any, Optional
 from .text import to_western_digits
 
 _SUPPORTED_TYPES = {"text", "integer", "decimal", "date"}
-_INTEGER = re.compile(r"[+-]?\d+\\Z")
-_DECIMAL = re.compile(r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)\\Z")
-_ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}\\Z")
+_INTEGER = re.compile(r"[+-]?\d+\Z")
+_DECIMAL = re.compile(r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)\Z")
+_ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}\Z")
 
 
 def _bound(name: str, value: Any) -> Optional[Decimal]:

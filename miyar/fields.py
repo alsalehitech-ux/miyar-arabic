@@ -71,6 +71,8 @@ class FieldRule:
             raise TypeError("required and allow_arabic_digits must be bool values")
         if not isinstance(self.warn_on_invisible_controls, bool):
             raise TypeError("warn_on_invisible_controls must be a bool")
+        if self.warn_on_invisible_controls and self.data_type != "text":
+            raise ValueError("warn_on_invisible_controls applies only to text fields")
         for name, bound in (("min_length", self.min_length), ("max_length", self.max_length)):
             if bound is not None:
                 if isinstance(bound, bool) or not isinstance(bound, int):

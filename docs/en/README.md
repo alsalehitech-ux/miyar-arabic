@@ -32,6 +32,8 @@ Converting taa marbuta to haa or alef maqsura to yaa can alter spelling. Use tho
 
 ## Digits
 
+`to_western_digits` accepts both Arabic-Indic digits (٠–٩) and Extended Arabic-Indic/Persian digits (۰–۹), converting them to Western digits (0–9). `to_eastern_arabic_digits` converts Western digits to the Arabic-Indic set (٠–٩) only.
+
 ```python
 from miyar import to_western_digits, to_eastern_arabic_digits
 

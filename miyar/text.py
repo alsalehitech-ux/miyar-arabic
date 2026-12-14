@@ -56,10 +56,13 @@ def normalize_arabic(
     if not isinstance(value, str):
         raise TypeError("value must be a string")
 
-    result = unicodedata.normalize("NFC", value)
+    # Decompose first when removing marks so combining hamza and other
+    # marks are not hidden inside precomposed characters by NFC.
+    result = unicodedata.normalize("NFD" if remove_diacritics else "NFC", value)
 
     if remove_diacritics:
         result = _ARABIC_DIACRITICS.sub("", result)
+        result = unicodedata.normalize("NFC", result)
     if remove_tatweel:
         result = result.replace("\u0640", "")
     if normalize_alef:

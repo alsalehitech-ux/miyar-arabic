@@ -43,7 +43,7 @@ result = validate_field(
 | \`decimal\` | \`int\`, finite \`float\`, \`Decimal\`, or decimal string using a period | \`Decimal\` |
 | \`date\` | \`datetime.date\` or strict \`YYYY-MM-DD\` string | \`datetime.date\` |
 
-Arabic-Indic and Persian digits are accepted by default in numeric and ISO-date strings. Grouping separators, decimal commas, exponent notation in strings, and local date formats are not inferred. A \`datetime\` object is not accepted as a date. Empty optional numeric/date strings are treated as absent; required blanks produce \`required\`. \`None\` is absent for every type.
+Arabic-Indic and Persian digits are accepted by default in numeric and ISO-date strings. Grouping separators, decimal commas, exponent notation in strings, and local date formats are not inferred. Exponent-form values are accepted only when supplied as finite Python float objects, not as strings. A \`datetime\` object is not accepted as a date. Empty optional numeric/date strings are treated as absent; required blanks produce \`required\`. \`None\` is absent for every type.
 
 ## Issue codes
 

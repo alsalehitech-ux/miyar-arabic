@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from typing import Optional
 
 
-_ARABIC_DIACRITICS = re.compile(r"[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06DC\u06DF-\u06E4\u06E7-\u06E8\u06EA-\u06ED\u0898-\u089F\u08D0-\u08E1\u08E3-\u08FF]")
+_ARABIC_DIACRITICS = re.compile(r"[\u0610-\u061A\u064B-\u0652\u0656-\u065E\u0670\u06D6-\u06DC\u06DF-\u06E4\u06E7-\u06E8\u06EA-\u06ED\u0898-\u089F\u08D0-\u08E1\u08E3-\u08FF]")
 _WHITESPACE = re.compile(r"\s+")
 
 _ALEF_VARIANTS = str.maketrans({
@@ -56,13 +56,12 @@ def normalize_arabic(
     if not isinstance(value, str):
         raise TypeError("value must be a string")
 
-    # Decompose first when removing marks so combining hamza and other
-    # marks are not hidden inside precomposed characters by NFC.
-    result = unicodedata.normalize("NFD" if remove_diacritics else "NFC", value)
+    # NFC composes canonical letter-plus-hamza sequences before mark removal.
+    # Hamza and madda are orthographic parts of letters, not optional vowels.
+    result = unicodedata.normalize("NFC", value)
 
     if remove_diacritics:
         result = _ARABIC_DIACRITICS.sub("", result)
-        result = unicodedata.normalize("NFC", result)
     if remove_tatweel:
         result = result.replace("\u0640", "")
     if normalize_alef:

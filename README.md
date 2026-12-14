@@ -1,5 +1,7 @@
 # مِعيار | MIYAR
 
+[![Tests](https://github.com/alsalehitech-ux/miyar-arabic/actions/workflows/tests.yml/badge.svg)](https://github.com/alsalehitech-ux/miyar-arabic/actions/workflows/tests.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 Practical Arabic text normalization and structured field validation for Python applications.
 
 MIYAR is an open-source, dependency-free Python toolkit for predictable Arabic text handling and explicit validation of common structured fields. It preserves the submitted value, reports machine-readable findings, and leaves every correction decision to the calling application.

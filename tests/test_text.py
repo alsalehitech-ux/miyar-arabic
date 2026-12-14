@@ -64,3 +64,40 @@ def test_string_functions_reject_non_strings(function):
 def test_validation_rejects_invalid_bounds():
     with pytest.raises(ValueError):
         validate_text("abc", min_length=5, max_length=2)
+
+def test_validation_uses_trimmed_text_for_length():
+    result = validate_text("  مرحبا  ", min_length=5, max_length=5)
+    assert result.is_valid
+
+
+def test_validation_checks_allowed_characters_on_original_value():
+    result = validate_text(" a ", allowed_characters="a")
+    assert result.errors == ("disallowed_character",)
+
+
+def test_validation_with_empty_allowed_characters_rejects_nonempty_text():
+    result = validate_text("مرحبا", allowed_characters="")
+    assert result.errors == ("disallowed_character",)
+
+
+@pytest.mark.parametrize("kwargs", [
+    {"min_length": -1},
+    {"max_length": -1},
+    {"min_length": 4, "max_length": 2},
+])
+def test_validation_rejects_invalid_length_limits(kwargs):
+    with pytest.raises(ValueError):
+        validate_text("مرحبا", **kwargs)
+
+
+def test_validation_rejects_non_string_values():
+    with pytest.raises(TypeError):
+        validate_text(123)  # type: ignore[arg-type]
+
+
+def test_normalization_applies_unicode_nfc():
+    assert normalize_arabic("ا\\u0654") == "أ"
+
+
+def test_normalization_does_not_remove_arabic_punctuation():
+    assert normalize_arabic("مرحبا، كيف حالك؟", remove_diacritics=True) == "مرحبا، كيف حالك؟"

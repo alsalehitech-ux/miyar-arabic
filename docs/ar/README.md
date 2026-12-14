@@ -32,6 +32,8 @@ search_key = normalize_arabic(
 
 ## الأرقام
 
+تدعم \`to_western_digits\` مجموعتين: الأرقام العربية الهندية (٠–٩) والأرقام العربية الهندية الممتدة المستخدمة في الفارسية (۰–۹)، وتحولهما إلى الأرقام الغربية (0–9). أما \`to_eastern_arabic_digits\` فتحول الأرقام الغربية إلى المجموعة العربية الهندية (٠–٩) فقط.
+
 ```python
 from miyar import to_western_digits, to_eastern_arabic_digits
 

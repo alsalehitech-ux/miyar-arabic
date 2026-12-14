@@ -1,0 +1,26 @@
+name: Feature request
+description: Suggest a focused improvement to MIYAR
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem to solve
+      description: Describe the practical developer problem.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: Include examples of input and expected output.
+    validations:
+      required: true
+  - type: textarea
+    id: compatibility
+    attributes:
+      label: Linguistic and compatibility considerations
+      description: Explain possible effects on spelling, meaning, Unicode, or existing APIs.
+    validations:
+      required: false

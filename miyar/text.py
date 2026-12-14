@@ -1,0 +1,128 @@
+"""Small, explicit utilities for Arabic text."""
+
+from __future__ import annotations
+
+import re
+import unicodedata
+from dataclasses import dataclass
+from typing import Optional
+
+
+_ARABIC_DIACRITICS = re.compile(r"[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]")
+_WHITESPACE = re.compile(r"\s+")
+
+_ALEF_VARIANTS = str.maketrans({
+    "\u0622": "\u0627",  # آ -> ا
+    "\u0623": "\u0627",  # أ -> ا
+    "\u0625": "\u0627",  # إ -> ا
+    "\u0671": "\u0627",  # ٱ -> ا
+})
+
+_EASTERN_TO_WESTERN = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
+_ARABIC_INDIC_TO_WESTERN = str.maketrans("۰۱۲۳۴۵۶۷۸۹", "0123456789")
+_WESTERN_TO_EASTERN = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
+
+
+@dataclass(frozen=True)
+class ValidationResult:
+    """Result returned by :func:`validate_text`."""
+
+    is_valid: bool
+    errors: tuple[str, ...] = ()
+
+
+def normalize_whitespace(value: str) -> str:
+    """Collapse consecutive whitespace and trim both ends."""
+    if not isinstance(value, str):
+        raise TypeError("value must be a string")
+    return _WHITESPACE.sub(" ", value).strip()
+
+
+def normalize_arabic(
+    value: str,
+    *,
+    normalize_alef: bool = False,
+    normalize_yaa: bool = False,
+    normalize_taa_marbuta: bool = False,
+    remove_diacritics: bool = False,
+    remove_tatweel: bool = False,
+    normalize_spaces: bool = True,
+) -> str:
+    """Normalize selected Arabic variants without changing text by default.
+
+    Options are explicit because alef/yaa/taa-marbuta folding can affect
+    spelling, search behavior, and linguistic meaning.
+    """
+    if not isinstance(value, str):
+        raise TypeError("value must be a string")
+
+    result = unicodedata.normalize("NFC", value)
+
+    if remove_diacritics:
+        result = _ARABIC_DIACRITICS.sub("", result)
+    if remove_tatweel:
+        result = result.replace("\u0640", "")
+    if normalize_alef:
+        result = result.translate(_ALEF_VARIANTS)
+    if normalize_yaa:
+        result = result.replace("\u0649", "\u064A")  # ى -> ي
+    if normalize_taa_marbuta:
+        result = result.replace("\u0629", "\u0647")  # ة -> ه
+    if normalize_spaces:
+        result = normalize_whitespace(result)
+
+    return result
+
+
+def to_western_digits(value: str) -> str:
+    """Convert Arabic-Indic and Eastern Arabic-Indic digits to 0-9."""
+    if not isinstance(value, str):
+        raise TypeError("value must be a string")
+    return value.translate(_EASTERN_TO_WESTERN).translate(_ARABIC_INDIC_TO_WESTERN)
+
+
+def to_eastern_arabic_digits(value: str) -> str:
+    """Convert Western digits 0-9 to Eastern Arabic-Indic digits (٠-٩)."""
+    if not isinstance(value, str):
+        raise TypeError("value must be a string")
+    return value.translate(_WESTERN_TO_EASTERN)
+
+
+def validate_text(
+    value: Optional[str],
+    *,
+    required: bool = False,
+    min_length: Optional[int] = None,
+    max_length: Optional[int] = None,
+    allowed_characters: Optional[str] = None,
+) -> ValidationResult:
+    """Validate basic text constraints and return all detected errors.
+
+    Length is measured in Python Unicode code points, not grapheme clusters.
+    Empty/whitespace-only input is accepted unless ``required=True``.
+    """
+    if value is not None and not isinstance(value, str):
+        raise TypeError("value must be a string or None")
+    if min_length is not None and min_length < 0:
+        raise ValueError("min_length must be >= 0")
+    if max_length is not None and max_length < 0:
+        raise ValueError("max_length must be >= 0")
+    if min_length is not None and max_length is not None and min_length > max_length:
+        raise ValueError("min_length cannot exceed max_length")
+
+    candidate = value or ""
+    measured = candidate.strip()
+    errors: list[str] = []
+
+    if required and not measured:
+        errors.append("required")
+    if measured and min_length is not None and len(measured) < min_length:
+        errors.append("min_length")
+    if max_length is not None and len(measured) > max_length:
+        errors.append("max_length")
+    if allowed_characters is not None:
+        allowed = set(allowed_characters)
+        if any(char not in allowed for char in candidate):
+            errors.append("disallowed_character")
+
+    return ValidationResult(is_valid=not errors, errors=tuple(errors))

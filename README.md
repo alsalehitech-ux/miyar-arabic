@@ -17,8 +17,16 @@ MIYAR is an open-source, dependency-free Python toolkit for predictable Arabic t
 
 ## Install
 
+Until the first package release is published to PyPI, install directly from GitHub:
+
 ```bash
-pip install miyar-arabic
+python -m pip install git+https://github.com/alsalehitech-ux/miyar-arabic.git
+```
+
+For local development:
+
+```bash
+python -m pip install -e ".[dev]"
 ```
 
 ## Quick start

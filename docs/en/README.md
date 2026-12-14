@@ -57,7 +57,7 @@ Use `validate_record` to apply a named rule to each field in a flat mapping:
 ```python
 from miyar import FieldRule, validate_record
 
-payload = {"name": "Anwar", "quantity": "١٢٣"}
+payload = {"name": "Example User", "quantity": "١٢٣"}
 rules = {
     "name": FieldRule(data_type="text", required=True, min_length=2),
     "quantity": FieldRule(data_type="integer", required=True, min_value=1, max_value=500),

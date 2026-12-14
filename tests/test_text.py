@@ -105,6 +105,13 @@ def test_remove_diacritics_preserves_precomposed_hamza_letters():
 def test_remove_diacritics_preserves_decomposed_hamza():
     assert normalize_arabic("ا\u0654", remove_diacritics=True) == "أ"
 
+@pytest.mark.parametrize(
+    "sequence, expected",
+    [("ا\u0653", "آ"), ("ا\u0655", "إ"), ("و\u0654", "ؤ"), ("ي\u0654", "ئ")],
+)
+def test_remove_diacritics_preserves_decomposed_hamza_and_madda(sequence, expected):
+    assert normalize_arabic(sequence, remove_diacritics=True) == expected
+
 
 def test_normalize_alef_folds_hamza_only_when_requested():
     assert normalize_arabic("أإآ", remove_diacritics=True, normalize_alef=True) == "ااا"

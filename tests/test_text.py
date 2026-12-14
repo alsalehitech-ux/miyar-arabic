@@ -118,7 +118,7 @@ def test_validation_rejects_non_string_allowed_characters():
         validate_text("مرحبا", allowed_characters=["م", "ر"])  # type: ignore[arg-type]
 
 
-@pytest.mark.parametrize("value", ["", "   ", "\\t\\n"])
+@pytest.mark.parametrize("value", ["", "   ", "\t\n"])
 def test_min_length_rejects_supplied_blank_strings(value):
     result = validate_text(value, min_length=1)
     assert result.errors == ("min_length",)
